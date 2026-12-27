@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>webcam-meeting-effects — saia (e volte) com estilo</title>
+<meta name="description" content="Efeitos de webcam para sair e entrar em reuniões com estilo: clone de corvos e teleporte, via OBS Virtual Camera.">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main>
+  <header id="ui">
+    <h1>🐦‍⬛ webcam-meeting-effects</h1>
+    <p>Saia da reunião se dissolvendo em corvos ou teleportando — e volte do mesmo jeito. Capture a câmera no OBS e use a <strong>OBS Virtual Camera</strong> no Meet/Zoom/Teams.</p>
+    <div class="row">
+      <button id="btn-camera">📷 Ligar webcam</button>
+      <button id="btn-demo">▶ Modo demonstração (sem câmera)</button>
+      <button id="btn-background" disabled>🪑 Capturar fundo vazio (B)</button>
+    </div>
+    <div class="row">
+      <button id="btn-crows" disabled>🐦‍⬛ Clone de corvos — sair/voltar (C)</button>
+      <button id="btn-teleport" disabled>⚡ Teleporte — sair/voltar (T)</button>
+      <button id="btn-fullscreen">⛶ Tela cheia (F)</button>
+      <button id="btn-hide">🙈 Ocultar interface (H)</button>
+      <label><input type="checkbox" id="chk-sound" checked> som</label>
+      <label>sensibilidade <input type="range" id="rng-threshold" min="12" max="90" value="26"></label>
+    </div>
+    <p id="status" role="status">1) Ligue a webcam. 2) Saia do quadro e capture o fundo vazio. 3) Volte, sente-se e aperte C ou T.</p>
+  </header>
+  <section id="stage-wrap">
+    <canvas id="stage" width="1280" height="720"></canvas>
+    <div id="caption"></div>
+  </section>
+  <footer id="help">
+    <p><strong>Teclas:</strong> <kbd>B</kbd> fundo vazio · <kbd>C</kbd> corvos · <kbd>T</kbd> teleporte · <kbd>F</kbd> tela cheia · <kbd>H</kbd> ocultar/mostrar interface · <kbd>Esc</kbd> mostrar interface.</p>
+    <p>Funciona melhor com câmera fixa, luz estável e fundo que não se mexe. Sem fundo capturado, o efeito usa o quadro atual como fundo (a cadeira “vazia” pode mostrar você congelado).</p>
+  </footer>
+</main>
+<video id="cam" playsinline muted hidden></video>
+<script src="app.js"></script>
+</body>
+</html>
