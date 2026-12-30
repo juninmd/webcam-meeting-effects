@@ -14,11 +14,17 @@
     <div class="step wait" id="step-output"><b>Câmera na reunião</b><span>Verificando…</span><button hidden></button></div>
     <div class="step wait" id="step-sound"><b>Som na reunião</b><span>Verificando…</span><button hidden></button></div>
   </section>
+  <form id="meet" hidden>
+    <label for="meet-link">Google Meet</label>
+    <input id="meet-link" autocomplete="off" spellcheck="false" placeholder="Cole o link ou o código da reunião">
+    <button>Entrar no Meet</button>
+  </form>
   <section id="stage-wrap"><canvas id="stage" width="1280" height="720"></canvas></section>
   <p id="status" role="status">Abrindo…</p>
   <section id="cards" aria-label="Efeitos e gestos"></section>
   <footer>
     <label id="camera-choice" hidden>webcam <select id="sel-camera"></select></label>
+    <label id="mic-choice" hidden>microfone <select id="sel-mic"></select></label>
     <label><input type="checkbox" id="chk-gestures" checked> gestos</label>
     <label><input type="checkbox" id="chk-sound" checked> som</label>
     <button id="btn-photo" disabled>Fotografar a sala em 5 s</button>

@@ -1,6 +1,6 @@
 # Meeting Effects
 
-Faça um gesto diante da webcam e suma da reunião; repita o gesto e volte. App para Windows, Linux e macOS que funciona como câmera no Google Meet, Zoom e Teams. São oito efeitos com visual, nomes e sons originais.
+Faça um gesto diante da webcam e suma da reunião; repita o gesto e volte. App para Windows, Linux e macOS, com um instalador só: não precisa de OBS, VB-CABLE nem outro programa. São oito efeitos com visual, nomes e sons originais.
 
 | Tecla | Efeito | Gesto |
 |---|---|---|
@@ -17,7 +17,9 @@ Faça um gesto diante da webcam e suma da reunião; repita o gesto e volte. App 
 
 1. Abra o app. A webcam liga sozinha.
 2. Saia do quadro por uns 3 segundos. O app fotografa a sala vazia sozinho, avisa com um bipe e guarda a foto para a próxima vez.
-3. No Meet, escolha a câmera **Meeting Effects Camera** (no macOS, **OBS Virtual Camera**).
+3. Entre na reunião:
+   - **Windows e macOS:** cole o link do Google Meet no app e clique em **Entrar no Meet**. A reunião abre em uma janela do app, já com a sua imagem, a sua voz e os sons.
+   - **Linux:** no navegador, escolha a câmera **Meeting Effects Camera** e o microfone **Meeting Effects Mic**.
 4. Faça um gesto. Pode minimizar o app ou deixá-lo atrás da reunião.
 
 O quadro no topo do app mostra o que está pronto e o que falta. Depois de cada gesto, baixe as mãos antes do próximo. Um gesto que dispare sem querer pode ser desligado no cartão do efeito.
@@ -29,36 +31,40 @@ Os instaladores ficam em [Releases](https://github.com/juninmd/webcam-meeting-ef
 ### Windows
 
 1. Rode `Meeting-Effects-Windows.exe`. Se aparecer o aviso do SmartScreen, clique em **Mais informações** e **Executar assim mesmo**.
-2. Aceite o pedido de administrador, que registra a câmera virtual. O OBS não é necessário.
-3. Opcional, para os outros ouvirem os sons: instale o [VB-CABLE](https://vb-audio.com/Cable/) e escolha **CABLE Output** como microfone no Meet. O app detecta o cabo sozinho.
+2. Aceite o pedido de administrador, que registra a câmera virtual.
+
+A câmera **Meeting Effects Camera** também aparece no Zoom, no Teams e no Meet aberto no navegador. Por esse caminho vai só a imagem: para os outros ouvirem os sons, entre no Meet pelo app.
 
 ### Linux
 
 Para Ubuntu, Debian e derivados:
 
-1. `sudo apt install ./Meeting-Effects-Linux.deb`. Isso instala também o módulo de câmera virtual do kernel (`v4l2loopback`). O OBS não é necessário.
+1. `sudo apt install ./Meeting-Effects-Linux.deb`. Isso instala também o módulo de câmera virtual do kernel (`v4l2loopback`), que vem da própria distribuição.
 2. Com Secure Boot ligado, o sistema pede para autorizar a chave do módulo e reiniciar.
-3. Para os outros ouvirem os sons, escolha o microfone **Meeting Effects Mic** no Meet. O app o cria sozinho.
+
+O app cria o microfone **Meeting Effects Mic** sozinho quando abre.
 
 Se outro programa já configurou o `v4l2loopback`, o app usa a câmera virtual que existir.
 
 ### macOS
 
-A Apple só aceita câmeras virtuais assinadas por uma conta paga de desenvolvedor. Por isso o app usa a câmera do OBS:
+1. Arraste o Meeting Effects para Aplicativos. Na primeira vez, autorize em **Ajustes do Sistema > Privacidade e Segurança > Abrir Mesmo Assim**.
+2. Permita a câmera e o microfone quando o sistema pedir.
 
-1. Instale o [OBS](https://obsproject.com/), clique em **Iniciar câmera virtual** uma vez, autorize a extensão nos Ajustes do Sistema e feche o OBS. Depois disso, ele não precisa mais ficar aberto.
-2. Arraste o Meeting Effects para Aplicativos. Na primeira vez, autorize em **Ajustes do Sistema > Privacidade e Segurança > Abrir Mesmo Assim**.
-3. Opcional, para os outros ouvirem os sons: instale o [BlackHole 2ch](https://existential.audio/blackhole/) e escolha-o como microfone no Meet.
+A Apple só aceita câmeras virtuais assinadas por uma conta paga de desenvolvedor. Por isso, no macOS, o app funciona só com o Google Meet, pela janela própria.
 
-### Sobre o som
+### Sobre a reunião pelo app
 
-Com o microfone virtual, a sua voz também passa pelo app: feche o app e a reunião deixa de ouvir você, até trocar de microfone. Use fones para evitar eco. Se os outros não ouvirem os efeitos, desligue o [cancelamento de ruído](https://support.google.com/meet/answer/9919960) do Meet.
+- Se a janela do Meet pedir login, entre com a sua conta Google; ele fica salvo no app. Se o Google recusar o login ali, entre como convidado pelo link da reunião.
+- Mantenha o app aberto durante a chamada. Fechar a janela principal apenas a minimiza.
+- Use fones para evitar eco. Se os outros não ouvirem os efeitos, desligue o [cancelamento de ruído](https://support.google.com/meet/answer/9919960) do Meet.
+- O botão de silenciar do Meet corta a voz e os sons.
 
 ## Limitações
 
 - A câmera deve ficar parada. Se ela ou a luz mudar, saia do quadro por alguns segundos para renovar a foto.
 - Luz fraca, mãos na borda do quadro ou computador lento atrapalham os gestos.
-- Tudo roda no seu computador; nenhum vídeo é enviado pela internet.
+- Tudo roda no seu computador; o app não envia vídeo a ninguém além da reunião.
 
 ## Desenvolver
 
@@ -69,9 +75,9 @@ npm test                 # lógica dos gestos
 ```
 
 ```
-app/src/        TypeScript: gestos, efeitos, sons e tela
-src-tauri/      Rust: câmera e microfone virtuais de cada sistema, instaladores
-tests/e2e/      app instalado + webcam simulada + Chrome lendo a câmera virtual
+app/src/        TypeScript: gestos, efeitos, sons, tela e a ponte com a janela do Meet
+src-tauri/      Rust: janela do Meet, câmera e microfone virtuais, instaladores
+tests/e2e/      app instalado + webcam simulada, lido pelo Chrome e pela página do Meet
 ```
 
 O GitHub Actions compila e testa os três sistemas. Ao mesclar na `main` com uma versão nova em `package.json` e `src-tauri/tauri.conf.json`, publica os instaladores.

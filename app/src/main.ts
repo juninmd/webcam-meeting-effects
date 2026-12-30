@@ -11,7 +11,8 @@ import { FaceDetector, FilesetResolver, HandLandmarker, ImageSegmenter } from "@
 import { openUrl } from "@tauri-apps/plugin-opener";
 import { canvas, context, EFFECTS, type Env } from "./effects.ts";
 import { createRecognizer, type Box, type GestureId, type GestureOutput } from "./gestures.ts";
-import { CAMERA_NAME, desktop, playInMeeting, refreshAudio, refreshCamera, sendFrame, type CameraStatus } from "./meeting.ts";
+import { meetLink } from "./meet-page.ts";
+import { CAMERA_NAME, desktop, meetingOpen, openMeeting, playInMeeting, refreshAudio, refreshCamera, sendFrame, serveMeet, startVoice, voiceLive, type CameraStatus } from "./meeting.ts";
 import { playSound } from "./sounds.ts";
 
 const W = 1280, H = 720;          // palco
@@ -407,7 +408,7 @@ clock.onmessage = () => {
   const now = performance.now();
   try {
     render(now);
-    if (desktop && mode !== "idle") sendFrame(ctx, W, H);
+    if (desktop && mode !== "idle") sendFrame(stage, ctx);
   } catch (err) { console.error(err); }
   clock.postMessage(Math.max(1, FRAME_MS - (performance.now() - now)));
 };
@@ -431,15 +432,16 @@ function beep() {
 /* ---------------- reunião ---------------- */
 
 const HELP = "https://github.com/juninmd/webcam-meeting-effects#";
-const OUTPUT_HELP = { windows: HELP + "windows", linux: HELP + "linux", macos: HELP + "macos" };
+const micSelect = $<HTMLSelectElement>("sel-mic");
+let inMeet = false;
 
 function showOutput(s: CameraStatus) {
-  if (!s.ready) {
-    const why = { windows: "A câmera virtual não foi instalada. Rode o instalador de novo",
-      linux: "Falta o módulo v4l2loopback", macos: "Instale o OBS e ligue a câmera virtual dele uma vez" }[s.os];
-    setStep("output", "bad", why, { label: "Como resolver", url: OUTPUT_HELP[s.os] });
-  } else if (s.connected && s.os === "windows") setStep("output", "ok", "A reunião está usando a sua imagem");
-  else setStep("output", "ok", `No Meet, escolha a câmera “${s.name}”`);
+  if (inMeet || s.os === "macos") return;
+  if (!s.ready) setStep("output", "bad", s.os === "windows" ? "A câmera virtual não foi instalada. Rode o instalador de novo" : "Falta o módulo v4l2loopback",
+    { label: "Como resolver", url: HELP + s.os });
+  else if (s.os === "linux") setStep("output", "ok", `No Meet, escolha a câmera “${s.name}”`);
+  else if (s.connected) setStep("output", "ok", "Outro programa está usando a sua imagem");
+  else setStep("output", "wait", `Entre no Meet por aqui. Em outros programas, escolha a câmera “${s.name}”`);
 }
 async function pollCamera() {
   try { showOutput(await refreshCamera()); } catch (err) { console.error(err); }
@@ -451,16 +453,49 @@ async function pollAudio() {
     const s = await refreshAudio();
     ready = s.ready;
     if (ready) setStep("sound", "ok", `No Meet, escolha o microfone “${s.mic}”. Use fones`);
-    else if (s.error === "no-cable") {
-      const mac = /Mac/.test(navigator.userAgent);
-      setStep("sound", "wait", "Só você ouve os sons. Para os outros ouvirem, instale o cabo de áudio gratuito", mac
-        ? { label: "Baixar BlackHole", url: "https://existential.audio/blackhole/" } : { label: "Baixar VB-CABLE", url: "https://vb-audio.com/Cable/" });
-    } else setStep("sound", "wait", "Só você ouve os sons: " + (s.error === "no-mic" ? "nenhum microfone encontrado" : s.error));
+    else setStep("sound", "wait", "Só você ouve os sons: " + s.error);
   } catch (err) {
     console.error(err);
     setStep("sound", "wait", "Só você ouve os sons: não consegui usar o microfone");
   }
   setTimeout(pollAudio, ready ? 15000 : 5000);
+}
+
+/* Windows e macOS: o Meet abre em uma janela do app, já com a imagem, a voz e os sons. */
+const SOUND_HINT = "Entre no Meet por aqui para os outros ouvirem os sons junto com a sua voz";
+async function listMics() {
+  const mics = (await navigator.mediaDevices.enumerateDevices()).filter((d) => d.kind === "audioinput" && d.deviceId !== "communications");
+  const wanted = store.get<string>("mic", "");
+  micSelect.replaceChildren(...mics.map((d) => new Option(d.label || "Microfone", d.deviceId, false, d.deviceId === wanted)));
+  $("mic-choice").hidden = !inMeet || mics.length < 2;
+}
+function showVoice(mic: string) {
+  if (mic) setStep("sound", "ok", `Sua voz e os sons vão juntos (${mic})`);
+  else setStep("sound", "bad", "Os sons vão para a reunião, mas não achei um microfone para a sua voz");
+}
+async function changeMic(id: string) { showVoice(await startVoice(id)); void listMics(); }
+micSelect.addEventListener("change", () => { store.set("mic", micSelect.value); void changeMic(micSelect.value); });
+navigator.mediaDevices.addEventListener("devicechange", () => {
+  if (!inMeet) return;
+  if (voiceLive()) void listMics(); else void changeMic(store.get("mic", ""));   // o microfone em uso foi desconectado
+});
+
+async function setupMeet() {
+  $("meet").hidden = false;
+  setStep("sound", "wait", SOUND_HINT);
+  setStep("output", "wait", "Cole o link da reunião e entre por aqui");
+  $("meet").addEventListener("submit", async (ev) => {
+    ev.preventDefault();
+    const url = meetLink($<HTMLInputElement>("meet-link").value);
+    if (!url) { setStatus("Esse link não parece ser do Google Meet."); return; }
+    try { await openMeeting(url); } catch (err) { console.error(err); setStatus("Não consegui abrir a janela do Meet."); }
+  });
+  await serveMeet(() => store.get("mic", ""), (state, mic) => {
+    inMeet = meetingOpen();
+    if (state === "connected") { setStep("output", "ok", "O Meet está usando a sua imagem com os efeitos"); showVoice(mic); }
+    else if (state === "closed") { setStep("output", "wait", "Cole o link da reunião e entre por aqui"); setStep("sound", "wait", SOUND_HINT); }
+    void listMics();
+  });
 }
 
 /* ---------------- tela ---------------- */
@@ -486,14 +521,14 @@ CATALOG.forEach((e, i) => {
 });
 
 window.addEventListener("keydown", (ev) => {
-  if (ev.repeat || ev.ctrlKey || ev.metaKey || ev.altKey || (ev.target as HTMLElement).matches("select")) return;
+  if (ev.repeat || ev.ctrlKey || ev.metaKey || ev.altKey || (ev.target as HTMLElement).matches("select, input:not([type=checkbox])")) return;
   const e = CATALOG[Number(ev.key) - 1];
   if (e) trigger(e.id);
 });
 
 void startCamera();
 if (desktop) {
-  void pollCamera().then(() => pollAudio());
+  void refreshCamera().then((s) => (s.os === "linux" ? pollAudio() : setupMeet())).catch(console.error).then(pollCamera);
 } else {
   setStep("output", "wait", "A câmera virtual só existe no app instalado");
   setStep("sound", "wait", "Aqui no navegador, só você ouve os sons");

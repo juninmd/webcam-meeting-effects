@@ -1,22 +1,25 @@
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
 //! Lado nativo: recebe os quadros já prontos da página e os entrega à câmera virtual
-//! de cada sistema, e leva os sons ao microfone virtual (no Windows, a própria página faz isso).
+//! (Windows e Linux), leva os sons ao microfone virtual (Linux) e abre a janela do Meet (Windows e macOS).
 
 #[cfg_attr(windows, path = "camera_windows.rs")]
 #[cfg_attr(target_os = "linux", path = "camera_linux.rs")]
-#[cfg_attr(target_os = "macos", path = "camera_macos.rs")]
+#[cfg_attr(target_os = "macos", path = "camera_none.rs")]
 mod camera;
 
-#[cfg_attr(windows, path = "audio_windows.rs")]
 #[cfg_attr(target_os = "linux", path = "audio_linux.rs")]
-#[cfg_attr(target_os = "macos", path = "audio_macos.rs")]
+#[cfg_attr(not(target_os = "linux"), path = "audio_none.rs")]
 mod audio;
+
+mod meet;
+#[cfg(feature = "selftest")]
+mod selftest;
 
 use std::sync::Mutex;
 use tauri::ipc::{InvokeBody, Request};
 use tauri::webview::{PermissionKind, PermissionResponse};
-use tauri::{Manager, State};
+use tauri::{Manager, State, WindowEvent};
 
 pub const WIDTH: usize = 1280;
 pub const HEIGHT: usize = 720;
@@ -126,8 +129,9 @@ fn main() {
         }))
         .plugin(tauri_plugin_opener::init())
         .manage(App::default())
+        .manage(meet::Meet::default())
         .on_permission_request(|_, kind| match kind {
-            // O app só carrega as próprias páginas; o sistema ainda pede a permissão dele.
+            // Vale para a janela principal, que só carrega a própria página; o sistema ainda pede a permissão dele.
             PermissionKind::Camera | PermissionKind::Microphone => PermissionResponse::Allow,
             _ => PermissionResponse::Default,
         })
@@ -141,10 +145,31 @@ fn main() {
                     }
                 })?;
             }
+            #[cfg(feature = "selftest")]
+            selftest::start(app.handle().clone());
             let _ = app;
             Ok(())
         })
-        .invoke_handler(tauri::generate_handler![camera_status, push_frame, audio_start, audio_play])
+        // Sem a janela principal, a reunião ficaria sem imagem: durante a chamada, ela só é minimizada.
+        .on_window_event(|window, event| {
+            if let WindowEvent::CloseRequested { api, .. } = event {
+                if window.label() == "main" && window.get_webview_window(meet::LABEL).is_some() {
+                    api.prevent_close();
+                    let _ = window.minimize();
+                }
+            }
+        })
+        .invoke_handler(tauri::generate_handler![
+            camera_status,
+            push_frame,
+            audio_start,
+            audio_play,
+            meet::open_meeting,
+            meet::meet_connect,
+            meet::meet_answer,
+            #[cfg(feature = "selftest")]
+            selftest::selftest_report,
+        ])
         .build(tauri::generate_context!())
         .expect("não consegui abrir o app")
         .run(|app, event| {
