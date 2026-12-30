@@ -3,40 +3,51 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>webcam-meeting-effects — saia (e volte) com estilo</title>
-<meta name="description" content="Efeitos de webcam para sair e entrar em reuniões com estilo: clone de corvos e teleporte, via OBS Virtual Camera.">
+<title>webcam-meeting-effects — suma (e volte) com um gesto</title>
+<meta name="description" content="Oito efeitos de webcam ativados por gesto para sair e entrar em reuniões, via OBS Virtual Camera.">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
 <main>
   <header id="ui">
     <h1>🐦‍⬛ webcam-meeting-effects</h1>
-    <p>Saia da reunião se dissolvendo em corvos ou teleportando — e volte do mesmo jeito. Capture a câmera no OBS e use a <strong>OBS Virtual Camera</strong> no Meet/Zoom/Teams.</p>
+    <p>Faça um gesto e suma da reunião. Repita o gesto e volte. Leve a imagem para o Meet, Zoom ou Teams com a <strong>OBS Virtual Camera</strong>.</p>
     <div class="row">
       <button id="btn-camera">📷 Ligar webcam</button>
-      <button id="btn-demo">▶ Modo demonstração (sem câmera)</button>
       <button id="btn-background" disabled>🪑 Capturar fundo vazio (B)</button>
-    </div>
-    <div class="row">
-      <button id="btn-crows" disabled>🐦‍⬛ Clone de corvos — sair/voltar (C)</button>
-      <button id="btn-teleport" disabled>⚡ Teleporte — sair/voltar (T)</button>
+      <button id="btn-demo">▶ Modo demonstração</button>
       <button id="btn-fullscreen">⛶ Tela cheia (F)</button>
       <button id="btn-hide">🙈 Ocultar interface (H)</button>
-      <label><input type="checkbox" id="chk-sound" checked> som</label>
-      <label>sensibilidade <input type="range" id="rng-threshold" min="12" max="90" value="26"></label>
     </div>
-    <p id="status" role="status">1) Ligue a webcam. 2) Saia do quadro e capture o fundo vazio. 3) Volte, sente-se e aperte C ou T.</p>
+    <p id="status" role="status">1) Ligue a webcam. 2) Capture o fundo vazio. 3) Faça um gesto.</p>
   </header>
   <section id="stage-wrap">
     <canvas id="stage" width="1280" height="720"></canvas>
     <div id="caption"></div>
   </section>
+  <section id="cards" aria-label="Efeitos e gestos"></section>
   <footer id="help">
-    <p><strong>Teclas:</strong> <kbd>B</kbd> fundo vazio · <kbd>C</kbd> corvos · <kbd>T</kbd> teleporte · <kbd>F</kbd> tela cheia · <kbd>H</kbd> ocultar/mostrar interface · <kbd>Esc</kbd> mostrar interface.</p>
-    <p>Funciona melhor com câmera fixa, luz estável e fundo que não se mexe. Sem fundo capturado, o efeito usa o quadro atual como fundo (a cadeira “vazia” pode mostrar você congelado).</p>
+    <div class="row">
+      <label><input type="checkbox" id="chk-gestures" checked> gestos</label>
+      <label><input type="checkbox" id="chk-sound" checked> som</label>
+      <label><input type="checkbox" id="chk-caption"> nome do efeito na tela</label>
+      <label title="Só vale quando os modelos não carregam">sensibilidade sem modelos <input type="range" id="rng-threshold" min="12" max="90" value="26"></label>
+    </div>
+    <div class="row">
+      <button id="btn-meeting-audio">🔊 Enviar os sons para a reunião</button>
+      <span id="audio-route" hidden>
+        <label>microfone <select id="sel-mic"></select></label>
+        <label>cabo virtual <select id="sel-output"><option value="">Desligado</option></select></label>
+      </span>
+      <span id="audio-status" role="status">Sem isso, só você ouve os efeitos.</span>
+    </div>
+    <p><strong>Teclas:</strong> <kbd>1</kbd> a <kbd>8</kbd> efeitos · <kbd>B</kbd> fundo vazio · <kbd>F</kbd> tela cheia · <kbd>H</kbd> interface · <kbd>Esc</kbd> mostrar interface.</p>
   </footer>
 </main>
-<video id="cam" playsinline muted hidden></video>
+<video id="cam" playsinline muted></video>
+<script src="gestures.js"></script>
+<script src="effects.js"></script>
+<script src="sounds.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

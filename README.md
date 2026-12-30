@@ -1,6 +1,6 @@
 # 🐦‍⬛ webcam-meeting-effects
 
-Saia de reuniões com estilo — e volte do mesmo jeito. App web (HTML/CSS/JS, sem build) que usa a sua webcam e reproduz os efeitos de dois reels virais de “sair da reunião”: dissolver-se numa nuvem de corvos ou teleportar para fora do quadro, deixando a cadeira vazia. Funciona no navegador e entra no Google Meet, Zoom ou Teams como câmera virtual via OBS.
+Faça um gesto diante da webcam e suma da reunião; repita o gesto e volte. São oito efeitos com visual, nomes e sons originais, em uma página web sem build (HTML/CSS/JS), que entra no Google Meet, Zoom ou Teams como câmera virtual via OBS.
 
 ## Os vídeos de referência (o que cada um faz)
 
@@ -20,7 +20,7 @@ Os links foram enviados pelo Antonio em 27/12/2026. Descrições feitas a partir
 - **Prova de que é câmera virtual:** o vídeo mostra o mesmo efeito funcionando dentro da tela de pré-entrada do **Zoom**, com “OBS Virtual Camera” selecionada nas configurações de vídeo. Na interface aparece ainda um HUD em italiano: *“PRONTO: mani unite al petto (x V) per sparire”* / *“INVISIBLE: mani unite al petto (x R1) per riapparire”* (mãos unidas no peito para sumir/reaparecer).
 - **Som:** trilha orquestral dramática/cinematográfica, sem fala.
 - **Referência:** o *Karasu Bunshin* (clone de corvos) do Itachi Uchiha, de Naruto.
-- **Neste app:** tecla **`C`** (ou botão “Clone de corvos”). Sua imagem se dissolve enquanto corvos desenhados nascem dos pontos do seu corpo, batem asas e voam para fora, com penas caindo; sobra o fundo vazio. Apertar `C` de novo traz você de volta com os corvos retornando.
+- **Neste app:** serviu de inspiração para a **Revoada**, uma criação própria (sem personagens, símbolos nem áudio da série).
 
 ### 3. Reel `DfC6TSeTzta` — @nicosmartworking — “Meetingport” ⚡
 
@@ -30,67 +30,81 @@ Os links foram enviados pelo Antonio em 27/12/2026. Descrições feitas a partir
 - **Prova de que é câmera virtual:** a demonstração passa por três interfaces — prévia genérica, tela de entrada do **Google Meet** (“Stand Up Meeting”, em italiano) e janela do **Zoom Workplace Pro** com “OBS Virtual Camera” selecionada.
 - **Som:** efeito sonoro de teleporte; sem fala.
 - **Referência:** o *Instant Transmission* (teletransporte) de Dragon Ball.
-- **Neste app:** tecla **`T`** (ou botão “Teleporte”). Flash azulado, anéis de energia e linhas de velocidade enquanto você some de uma vez e sobra a sala vazia; `T` de novo e você volta com o flash inverso.
+- **Neste app:** serviu de inspiração para o **Salto de luz**, também uma criação própria.
+
+## Efeitos e gestos
+
+| Tecla | Efeito | Gesto | O que acontece |
+|---|---|---|---|
+| `1` ou `T` | Salto de luz | Dois dedos juntos na testa | O corpo afina em uma coluna de luz e some |
+| `2` ou `C` | Revoada | Aproxime as mãos e junte-as no peito | Você se desfaz em um bando de pássaros escuros |
+| `3` | Cortina de fumaça | Duas palmas abertas para a câmera | A fumaça fecha e, quando abre, a cadeira está vazia |
+| `4` | Anel boreal | Desenhe um círculo com o indicador | Um anel de luz se abre e puxa você |
+| `5` | Poeira ao vento | Abra a mão e feche o punho | Você vira grãos levados pelo vento |
+| `6` | Sinal perdido | Uma palma aberta e parada por 1 segundo | A imagem quebra em blocos |
+| `7` | Modo vidro | Passe a mão aberta na frente do rosto | Sobra só um contorno transparente, que se mexe com você |
+| `8` | Gelo quebrado | Cruze os punhos em X, mãos para cima | O gelo cobre a tela e se parte em cacos |
+
+O mesmo gesto liga e desliga. Fazer outro gesto enquanto está sumido também traz você de volta, com a animação dele. Depois de cada disparo, baixe as mãos antes do próximo gesto.
+
+Um gesto que dispare sem querer nas suas reuniões pode ser desligado no cartão do efeito (a escolha fica salva). Os mais fáceis de acontecer por acaso são o 5 e o 6.
 
 ## Como usar
 
-### Só no navegador (testar)
+1. Sirva a pasta e abra no Chrome ou Edge: `python3 -m http.server 8000` e `http://localhost:8000`. A webcam exige `https://` ou `localhost`.
+2. Clique em **Ligar webcam**. Os modelos de gesto (uns 20 MB) vêm da internet na primeira vez.
+3. Clique em **Capturar fundo vazio** (`B`) e saia do quadro. A foto é tirada sozinha, com um bipe, quando não houver ninguém.
+4. Volte e faça um gesto. A barra no cartão mostra o gesto sendo reconhecido.
 
-1. Abra o `index.html` (ou a página do GitHub Pages, se ativada). Webcam exige contexto seguro: `https://` ou `http://localhost`. Abrir como arquivo (`file://`) pode bloquear a câmera em alguns navegadores — nesse caso sirva a pasta: `python3 -m http.server 8000` e abra `http://localhost:8000`.
-2. Clique em **“Ligar webcam”** e permita o acesso. Sem câmera à mão, use **“Modo demonstração”**: uma silhueta desenhada faz o papel da pessoa e os dois efeitos funcionam igual.
-3. **Capture o fundo vazio:** saia do quadro (ou abaixe-se) e clique em **“Capturar fundo vazio”** ou aperte **`B`**. É essa foto da sala vazia que aparece quando você “sai”.
-4. Volte, sente-se e aperte **`C`** (corvos) ou **`T`** (teleporte) para sair; aperte a mesma tecla para voltar. Faça a pose do reel para vender o efeito: mãos juntas no peito para os corvos, dois dedos na testa para o teleporte.
+Sem câmera, o **Modo demonstração** mostra os oito efeitos com uma figura desenhada.
 
-### Na reunião de verdade (OBS Virtual Camera)
+### Imagem na reunião (OBS)
 
-1. Instale o [OBS Studio](https://obsproject.com/) (grátis).
-2. No OBS, adicione uma fonte **“Captura de janela”** (ou “Captura de navegador” apontando para a página) mostrando só o palco do app — aperte **`H`** no app para ocultar a interface e **`F`** para tela cheia, assim só o vídeo aparece.
-3. Clique em **“Iniciar câmera virtual”** no OBS.
-4. No Google Meet / Zoom / Teams, escolha **“OBS Virtual Camera”** como câmera.
-5. Na hora de sair: pose + tecla `C` ou `T`. Para voltar: mesma tecla. E aí sim, desligue a câmera ou saia da chamada de verdade — o efeito é a despedida, não substitui o botão de sair. 😉
+1. No [OBS Studio](https://obsproject.com/), adicione uma **Captura de janela** com a página. No app, `H` esconde a interface.
+2. Clique em **Iniciar câmera virtual** e, no Meet, escolha **OBS Virtual Camera**.
+3. Deixe a janela do app **visível**, ao lado do Meet. Minimizada, em outra aba ou totalmente coberta, o navegador pausa a página e os gestos param.
 
-> Dica: deixe o app numa janela que você consiga focar sem compartilhar a tela errada. Se compartilhar a tela inteira, todo mundo vê você apertando a tecla.
+### Som na reunião
 
-## Teclas e controles
+A câmera virtual do OBS leva só imagem. Por padrão, **só você ouve os efeitos**. Para os outros ouvirem:
 
-| Tecla | Ação |
-|---|---|
-| `B` | Capturar fundo vazio (saia do quadro antes) |
-| `C` | Clone de corvos — sair / voltar |
-| `T` | Teleporte — sair / voltar |
-| `F` | Tela cheia do palco |
-| `H` | Ocultar/mostrar a interface |
-| `Esc` | Mostrar a interface |
+1. Instale um cabo de áudio virtual: [VB-CABLE](https://vb-audio.com/Cable/) (Windows/Mac) ou [BlackHole](https://github.com/ExistentialAudio/BlackHole) (Mac).
+2. No app, clique em **Enviar os sons para a reunião** e escolha o seu microfone e a entrada do cabo (`CABLE Input` ou `BlackHole`). O app mistura a sua voz com os efeitos.
+3. No Meet, escolha o cabo (`CABLE Output` ou `BlackHole`) como microfone.
+4. No Meet, desligue o [cancelamento de ruído](https://support.google.com/meet/answer/9919960), que pode apagar os efeitos.
+5. Use fones, para não dar eco.
 
-- **Sensibilidade:** controla o quanto a imagem precisa mudar em relação ao fundo para contar como “você”. Se sobrar fantasma seu na cadeira vazia, aumente; se pedaços seus sumirem (roupa da cor da parede), diminua.
-- **Som:** efeitos sonoros sintetizados no navegador (sem arquivos). Desligue se for usar o microfone aberto na reunião — ou deixe, que é metade da graça.
+Fechar a página interrompe também a sua voz na reunião, porque ela passa pelo app.
 
-## Como funciona (sem IA pesada)
+## Outras teclas
 
-- **Subtração de fundo:** cada quadro da webcam é comparado com a foto do fundo vazio; os pixels que mudaram formam a máscara da pessoa. É a mesma ideia dos filtros dos reels, sem modelo de segmentação.
-- **Corvos:** partículas desenhadas em canvas (corpo, asas batendo, bico) nascem de pontos amostrados da máscara do seu corpo e voam para fora enquanto sua imagem desvanece; penas caem durante a transição. Na volta, o caminho inverte.
-- **Teleporte:** flash, anéis de energia e linhas de velocidade com a pessoa sumindo de uma vez — fiel ao reel, que é instantâneo.
-- Tudo roda localmente no navegador; nenhum vídeo sai da sua máquina.
+`B` fundo vazio · `F` tela cheia · `H` interface · `Esc` mostrar interface
 
-## Limitações honestas
+## Como funciona
 
-- **Câmera fixa e luz estável são essenciais.** Se a câmera mexer, a luz mudar ou alguém passar atrás, a máscara vaza e aparece “fantasma”.
-- Roupa muito parecida com a cor da parede pode furar a máscara; ajuste a sensibilidade.
-- Sem fundo capturado, o app usa o quadro atual como fundo — a “cadeira vazia” pode mostrar você congelado. Capture o fundo sempre que mudar de lugar.
-- O gatilho é tecla/botão, não gesto: nos reels o gesto (mãos no peito / dedos na testa) dispara o efeito; aqui você faz a pose e aperta a tecla. Detecção de gesto com MediaPipe Hands é um próximo passo natural.
-- O app não é uma câmera virtual por si só: quem faz esse papel é o OBS. Sem OBS, ele serve para gravar a tela ou brincar no navegador.
+- **Gestos:** o MediaPipe encontra os pontos das mãos e o rosto; `gestures.js` transforma isso em gestos, com tempo mínimo de pose para evitar disparos por acaso.
+- **Recorte da pessoa:** modelo de segmentação do MediaPipe. Se os modelos não carregarem, o app compara o quadro com o fundo vazio e funciona só pelas teclas.
+- **Efeitos:** desenhados em canvas; a volta é a mesma animação ao contrário.
+- **Sons:** sintetizados na hora, sem arquivos de áudio.
+- Os modelos rodam no navegador; nenhum vídeo sai da sua máquina.
 
-## Estrutura
+## Limitações
+
+- Câmera fixa. Se ela ou a luz mudar, capture o fundo de novo.
+- Mãos muito na borda do quadro, luz fraca ou computador lento atrapalham os gestos.
+- Os efeitos são só imagem: para sair de verdade, use o botão da reunião.
+
+## Estrutura e testes
 
 ```
-index.html   página e controles
-style.css    visual
-app.js       webcam, subtração de fundo, corvos, teleporte, som
-README.md    este arquivo
+index.html, style.css   página
+app.js                  câmera, modelos, estados, controles
+gestures.js             reconhecimento dos gestos
+effects.js              desenho dos efeitos
+sounds.js               sons
+tests/                  testes dos gestos: node --test
 ```
-
-Sem dependências, sem build. Qualquer servidor estático (ou GitHub Pages) serve.
 
 ## Créditos
 
-Efeitos inspirados nos reels de [@nicosmartworking](https://www.instagram.com/nicosmartworking/) (“Itachi Karasu Bunshin no Meeting” e “Meetingport”). Implementação original em canvas, sem código nem mídia dos vídeos. Naruto e Dragon Ball pertencem aos seus respectivos detentores; isto é uma brincadeira de fã, sem afiliação.
+Implementação original, sem código, mídia ou personagens dos vídeos de referência. A ideia de sair da reunião com um gesto veio dos reels de [@nicosmartworking](https://www.instagram.com/nicosmartworking/). Modelos: [MediaPipe](https://ai.google.dev/edge/mediapipe) (Apache 2.0).
