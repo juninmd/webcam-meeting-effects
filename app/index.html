@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Meeting Effects</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main>
+  <section id="steps" aria-label="Situação">
+    <div class="step wait" id="step-webcam"><b>Webcam</b><span>Ligando a webcam…</span></div>
+    <div class="step wait" id="step-room"><b>Sala vazia</b><span>Esperando a webcam</span></div>
+    <div class="step wait" id="step-output"><b>Câmera na reunião</b><span>Verificando…</span><button hidden></button></div>
+    <div class="step wait" id="step-sound"><b>Som na reunião</b><span>Verificando…</span><button hidden></button></div>
+  </section>
+  <section id="stage-wrap"><canvas id="stage" width="1280" height="720"></canvas></section>
+  <p id="status" role="status">Abrindo…</p>
+  <section id="cards" aria-label="Efeitos e gestos"></section>
+  <footer>
+    <label id="camera-choice" hidden>webcam <select id="sel-camera"></select></label>
+    <label><input type="checkbox" id="chk-gestures" checked> gestos</label>
+    <label><input type="checkbox" id="chk-sound" checked> som</label>
+    <button id="btn-photo" disabled>Fotografar a sala em 5 s</button>
+    <button id="btn-demo">Ver demonstração</button>
+  </footer>
+</main>
+<video id="cam" playsinline muted></video>
+<script type="module" src="src/main.ts"></script>
+</body>
+</html>

@@ -1,0 +1,52 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "productName": "Meeting Effects",
+  "version": "1.0.0",
+  "identifier": "io.github.juninmd.meeting-effects",
+  "build": {
+    "beforeDevCommand": "npm run dev",
+    "devUrl": "http://localhost:1420",
+    "beforeBuildCommand": "npm run build",
+    "frontendDist": "../dist"
+  },
+  "app": {
+    "windows": [
+      {
+        "label": "main",
+        "title": "Meeting Effects",
+        "width": 1080,
+        "height": 900,
+        "minWidth": 420,
+        "minHeight": 480,
+        "backgroundThrottling": "disabled",
+        "additionalBrowserArgs": "--disable-features=msWebOOUI,msPdfOOUI,msSmartScreenProtection,CalculateNativeWinOcclusion --disable-background-timer-throttling --disable-renderer-backgrounding --disable-backgrounding-occluded-windows --autoplay-policy=no-user-gesture-required"
+      }
+    ],
+    "security": {
+      "csp": "default-src 'self' ipc: http://ipc.localhost; script-src 'self' 'wasm-unsafe-eval'; worker-src blob:; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob: mediastream:"
+    }
+  },
+  "bundle": {
+    "active": true,
+    "category": "Video",
+    "shortDescription": "Suma da reunião com um gesto",
+    "licenseFile": "../THIRD_PARTY.md",
+    "icon": ["icons/32x32.png", "icons/128x128.png", "icons/128x128@2x.png", "icons/icon.icns", "icons/icon.ico"],
+    "linux": {
+      "deb": {
+        "depends": ["v4l2loopback-dkms", "pulseaudio-utils", "gstreamer1.0-plugins-good", "gstreamer1.0-plugins-bad", "gstreamer1.0-pipewire"],
+        "files": {
+          "/usr/share/meeting-effects/modprobe.conf": "linux/modprobe.conf",
+          "/usr/share/meeting-effects/modules-load.conf": "linux/modules-load.conf"
+        },
+        "postInstallScript": "linux/postinst.sh",
+        "postRemoveScript": "linux/postrm.sh"
+      }
+    },
+    "macOS": { "minimumSystemVersion": "14.0", "signingIdentity": "-", "entitlements": "macos/entitlements.plist" },
+    "windows": {
+      "webviewInstallMode": { "type": "downloadBootstrapper" },
+      "nsis": { "installMode": "perMachine", "installerHooks": "windows/hooks.nsh", "languages": ["PortugueseBR", "English"], "displayLanguageSelector": false }
+    }
+  }
+}
