@@ -65,13 +65,16 @@ let meet: ReturnType<typeof pages>[number] | undefined;
 for (let i = 0; i < 60 && !meet; i++) { await new Promise((r) => setTimeout(r, 1000)); meet = pages().find((p) => p.url().startsWith("https://meet.google.com/")); }
 if (!meet) throw new Error("janela do Meet não abriu: " + pages().map((p) => p.url()).join(", "));
 meet.on("console", (m) => { if (/Meeting Effects|IPC/.test(m.text())) console.log("[meet]", m.text()); });
-await new Promise((r) => setTimeout(r, 12000));
+await new Promise((r) => setTimeout(r, 6000));     // o código não existe: o Meet sai da página em 60 s
 const r = await meet.evaluate(meetProbe, Number(arg));
 const steps = await main.locator("#steps").innerText();
 const blocked = await meet.evaluate(() => (window as unknown as { __TAURI_INTERNALS__: { invoke(c: string): Promise<unknown> } }).__TAURI_INTERNALS__.invoke("camera_status").then(() => false, () => true));
 
 console.log(steps);
+// Sumiu: ninguém em cena e a lâmpada parada na foto da sala, por mais de 3 s, entre duas aparições.
+const frozen = /P[ab]*(a{20,}|b{20,})[ab]*P/.test(r.samples.map((x) => (x.person ? "P" : x.lamp ? "a" : "b")).join(""));
 report(r, () => [
+  ["ela some pelo gesto, não por sair do quadro", frozen],
   ["a imagem é ao vivo e não está espelhada", r.samples.filter((x, i) => i && x.lamp !== r.samples[i - 1].lamp).length > 10],
   ["a voz chega", max(r.samples, "voice") > -60],
   ["o som dos efeitos chega", max(r.samples, "effect") > -70],

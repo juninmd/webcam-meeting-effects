@@ -50,7 +50,7 @@ jobs:
           sleep 5
           node tests/e2e/run.ts watch 75
       - name: Entra no Google Meet pelo app, ainda minimizado
-        run: node tests/e2e/meet.ts testar 75
+        run: node tests/e2e/meet.ts testar 40
       - name: Foto da tela
         if: always()
         shell: pwsh
