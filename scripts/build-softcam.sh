@@ -16,8 +16,8 @@ sed -i 's#"DirectShow Softcam/#"Meeting Effects Camera/#' src/softcamcore/FrameB
 grep -q '0x7b1d5f0e' src/softcam/softcam.cpp
 grep -q 'L"Meeting Effects Camera"' src/softcam/softcam.cpp
 grep -q '"Meeting Effects Camera/SharedMemory"' src/softcamcore/FrameBuffer.cpp
-# /MT: a DLL carrega dentro do navegador, sem depender do Visual C++ instalado.
-export _CL_=/MT MSYS2_ARG_CONV_EXCL='*'
+# -MT: a DLL carrega dentro do navegador, sem depender do Visual C++ instalado.
+export _CL_=-MT MSYS2_ARG_CONV_EXCL='*'
 VSWHERE="/c/Program Files (x86)/Microsoft Visual Studio/Installer/vswhere.exe"
 MSBUILD="$("$VSWHERE" -latest -products '*' -requires Microsoft.Component.MSBuild -find 'MSBuild\**\Bin\MSBuild.exe' | head -1 | tr -d '\r')"
 "$(cygpath -u "$MSBUILD")" softcam.sln /m /v:minimal /t:softcam /p:Configuration=Release /p:Platform=x64
