@@ -1,0 +1,16 @@
+{
+  "identifier": "meet",
+  "description": "A página do Meet só pode pedir a imagem e o som.",
+  "windows": [
+    "meet"
+  ],
+  "local": false,
+  "remote": {
+    "urls": [
+      "https://meet.google.com/*"
+    ]
+  },
+  "permissions": [
+    "allow-meet-connect"
+  ]
+}

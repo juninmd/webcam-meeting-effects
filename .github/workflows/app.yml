@@ -34,12 +34,13 @@ jobs:
           "instalador: $($p.ExitCode)"
           Get-ChildItem "$env:ProgramFiles\Meeting Effects"
           Get-ItemProperty 'Registry::HKEY_CLASSES_ROOT\CLSID\{7B1D5F0E-3C5A-4E0B-9A57-6D2F1C8E4B31}\InprocServer32'
-      - run: node tests/e2e/run.ts video cam.mjpeg
-      - name: Abre o app com a webcam simulada
+      - run: node tests/e2e/run.ts video cam.mjpeg && node tests/e2e/meet.ts voz voz.wav
+      - name: Abre o app com a webcam e o microfone simulados
         shell: pwsh
         run: |
           $video = (Resolve-Path cam.mjpeg).Path
-          $env:WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS = "--use-fake-device-for-media-stream --use-file-for-fake-video-capture=$video"
+          $voice = (Resolve-Path voz.wav).Path
+          $env:WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS = "--use-fake-device-for-media-stream --use-file-for-fake-video-capture=$video --use-file-for-fake-audio-capture=$voice --remote-debugging-port=9222"
           Start-Process "$env:ProgramFiles\Meeting Effects\meeting-effects.exe"
           Start-Sleep 40
       - run: node tests/e2e/run.ts watch 75
@@ -48,6 +49,8 @@ jobs:
           powershell -Command "(New-Object -ComObject Shell.Application).MinimizeAll()"
           sleep 5
           node tests/e2e/run.ts watch 75
+      - name: Entra no Google Meet pelo app, ainda minimizado
+        run: node tests/e2e/meet.ts testar 75
       - name: Foto da tela
         if: always()
         shell: pwsh
@@ -138,6 +141,13 @@ jobs:
           open "$app"; sleep 25
           pgrep -f "Meeting Effects.app/Contents/MacOS"
           screencapture -x tela.png || true
+          pkill -f "Meeting Effects.app/Contents/MacOS"
+      - name: Entra no Google Meet pelo app, com a figura de demonstração
+        run: |
+          npx tauri build --debug --bundles app --features selftest
+          "src-tauri/target/debug/bundle/macos/Meeting Effects.app/Contents/MacOS/meeting-effects" > selftest.log 2>&1 || true
+          grep -v ^SELFTEST selftest.log | tail -20
+          node tests/e2e/meet.ts conferir selftest.log
       - uses: actions/upload-artifact@v7
         if: always()
         with: { name: tela-macos, path: tela.png }

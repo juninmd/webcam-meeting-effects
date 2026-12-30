@@ -11,6 +11,9 @@ button:disabled { opacity:.45; cursor:not-allowed; }
 .step.ok { border-left-color:var(--ok); } .step.bad { border-left-color:var(--bad); }
 .step b, .step span { display:block; } .step span { color:var(--muted); margin-top:3px; line-height:1.35; overflow-wrap:anywhere; }
 .step button { margin-top:8px; padding:5px 10px; font-size:.85rem; }
+#meet { display:flex; flex-wrap:wrap; gap:10px; align-items:center; max-width:860px; margin:0 auto 12px; }
+#meet input { flex:1 1 220px; min-width:0; background:var(--panel); color:var(--text); border:1px solid #33415c; border-radius:9px; padding:9px 12px; font:inherit; }
+#meet button { background:var(--accent); border-color:var(--accent); color:#1a1200; font-weight:600; }
 #stage-wrap { background:#000; border-radius:14px; overflow:hidden; max-width:860px; margin:0 auto; }
 canvas { display:block; width:100%; height:auto; aspect-ratio:16/9; }
 #status { color:var(--accent); text-align:center; margin:10px 0; }

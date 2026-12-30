@@ -1,9 +1,13 @@
 /*
- * Ponte com o lado nativo: manda a imagem para a câmera virtual e os sons para o
- * microfone virtual. No navegador comum (sem Tauri), nada disso existe.
+ * Leva imagem e som para a reunião. Dois caminhos, nenhum depende de outro programa:
+ *  - janela do Meet dentro do app (Windows e macOS): imagem, voz e sons, ver meet-page.ts;
+ *  - câmera virtual (Windows e Linux) e microfone virtual (Linux), para usar em qualquer navegador.
  */
 import { invoke, isTauri } from "@tauri-apps/api/core";
+import { listen } from "@tauri-apps/api/event";
+import { canvas, context } from "./effects.ts";
 import type { GestureId } from "./gestures.ts";
+import { meetPage } from "./meet-page.ts";
 import { playSound, renderSound } from "./sounds.ts";
 
 export const desktop = isTauri();
@@ -19,62 +23,125 @@ export async function refreshCamera(): Promise<CameraStatus> {
   return (camera = await invoke<CameraStatus>("camera_status"));
 }
 
-/* No Windows só vale a pena copiar o quadro quando alguém está vendo; nos outros, a câmera precisa de sinal constante. */
-export function sendFrame(ctx: CanvasRenderingContext2D, w: number, h: number) {
+export function sendFrame(stage: HTMLCanvasElement, ctx: CanvasRenderingContext2D) {
+  if (peer) {      // a tela do app é espelhada; os outros veem a orientação real
+    const c = context(outgoing);
+    c.setTransform(-1, 0, 0, 1, outgoing.width, 0);
+    c.drawImage(stage, 0, 0);
+  }
+  // No Windows só vale a pena copiar o quadro quando alguém está vendo; no Linux, a câmera precisa de sinal constante.
   if (!camera?.ready || !camera.connected || sending) return;
   sending = true;
-  const { data } = ctx.getImageData(0, 0, w, h);
+  const { data } = ctx.getImageData(0, 0, stage.width, stage.height);
   invoke("push_frame", new Uint8Array(data.buffer)).catch(console.error).finally(() => { sending = false; });
+}
+
+/* ---------- janela do Meet ---------- */
+
+const outgoing = canvas(1280, 720);
+let peer: RTCPeerConnection | null = null;
+let audio: { ac: AudioContext; out: MediaStreamAudioDestinationNode } | null = null;
+let voice: { stream: MediaStream; node: MediaStreamAudioSourceNode } | null = null;
+let voiceTurn = 0;
+let onMeet: (state: "connecting" | "connected" | "closed", voice: string) => void = () => {};
+
+export function openMeeting(url: string) {
+  audioGraph();    // criado no clique, para o navegador liberar o som
+  return invoke("open_meeting", { url, script: `(${meetPage.toString()})()` });
+}
+
+function audioGraph() {
+  if (!audio) { const ac = new AudioContext({ sampleRate: 48000 }); audio = { ac, out: ac.createMediaStreamDestination() }; }
+  if (audio.ac.state !== "running") void audio.ac.resume();
+  return audio;
+}
+
+function stopVoice() {
+  voiceTurn++;
+  voice?.node.disconnect();
+  voice?.stream.getTracks().forEach((t) => t.stop());
+  voice = null;
+}
+
+/* Liga o microfone real. Devolve o nome dele, ou vazio se não houver nenhum: os sons continuam. */
+export async function startVoice(deviceId: string): Promise<string> {
+  stopVoice();
+  const turn = voiceTurn;
+  const wanted = { echoCancellation: true, noiseSuppression: true, autoGainControl: true };
+  const open = (more: MediaTrackConstraints) => navigator.mediaDevices.getUserMedia({ audio: { ...wanted, ...more } });
+  try {
+    const stream = await (deviceId ? open({ deviceId: { exact: deviceId } }).catch(() => open({})) : open({}));
+    if (turn !== voiceTurn) { stream.getTracks().forEach((t) => t.stop()); return ""; }   // outro pedido passou na frente
+    const { ac, out } = audioGraph(), node = ac.createMediaStreamSource(stream);
+    node.connect(out);
+    voice = { stream, node };
+    return stream.getAudioTracks()[0].label || "Microfone";
+  } catch (err) { console.warn("microfone", err); return ""; }
+}
+export const voiceLive = () => voice?.stream.getAudioTracks()[0].readyState === "live";
+export const meetingOpen = () => peer !== null;
+
+function closePeer(pc = peer) {
+  pc?.close();
+  if (!pc || pc !== peer) return;
+  peer = null;
+  stopVoice();
+  onMeet("closed", "");
+}
+
+async function answerMeet(offer: string, micId: string): Promise<string> {
+  peer?.close();
+  const pc = peer = new RTCPeerConnection();
+  onMeet("connecting", "");
+  const mic = await startVoice(micId);
+  const { out } = audioGraph();
+  await pc.setRemoteDescription({ type: "offer", sdp: offer });
+  const image = outgoing.captureStream(30).getVideoTracks()[0];
+  image.contentHint = "motion";
+  const video = pc.addTrack(image);
+  pc.addTrack(out.stream.getAudioTracks()[0]);
+  pc.addEventListener("connectionstatechange", () => {
+    if (pc !== peer) return;
+    if (pc.connectionState === "connected") onMeet("connected", mic);
+    if (pc.connectionState === "failed" || pc.connectionState === "closed") closePeer(pc);
+  });
+  await pc.setLocalDescription();
+  // A conexão é local: dá para usar uma taxa alta e não perder nitidez.
+  const p = video.getParameters();
+  p.degradationPreference = "maintain-resolution";
+  for (const e of p.encodings) e.maxBitrate = 8_000_000;
+  await video.setParameters(p).catch(console.warn);
+  if (pc.iceGatheringState !== "complete") await new Promise<void>((ok) => {
+    pc.addEventListener("icegatheringstatechange", () => { if (pc.iceGatheringState === "complete") ok(); });
+    setTimeout(ok, 3000);
+  });
+  return pc.localDescription!.sdp;
+}
+
+export async function serveMeet(micId: () => string, changed: typeof onMeet) {
+  onMeet = changed;
+  await listen<{ id: number; offer: string }>("meet-offer", async ({ payload: { id, offer } }) => {
+    let answer = "";
+    try { answer = await answerMeet(offer, micId()); } catch (err) { console.error(err); closePeer(); }
+    await invoke("meet_answer", { id, answer });
+  });
+  await listen("meet-closed", () => closePeer());
 }
 
 /* ---------- som ---------- */
 
-const CABLE = /CABLE Input|VB-Audio/i, VIRTUAL_MIC = /CABLE Output|VB-Audio/i;
-let web: { ac: AudioContext; stream: MediaStream; sink: string } | null = null;
 let native = false;
 const samples = new Map<string, Promise<Float32Array>>();
 
-/* Windows: o próprio WebView2 toca no cabo virtual, com cancelamento de eco no microfone. */
-async function startWebAudio(): Promise<AudioStatus> {
-  const devices = await navigator.mediaDevices.enumerateDevices();
-  const cable = devices.find((d) => d.kind === "audiooutput" && CABLE.test(d.label));
-  if (!cable) { stopWebAudio(); return { ready: false, mic: "", error: "no-cable" }; }
-  if (web?.sink === cable.deviceId && web.stream.active) return { ready: true, mic: "CABLE Output", error: "" };
-  stopWebAudio();
-  const mic = devices.find((d) => d.kind === "audioinput" && d.deviceId !== "default" && d.deviceId !== "communications" && !VIRTUAL_MIC.test(d.label));
-  const preferred = devices.find((d) => d.kind === "audioinput" && d.deviceId === "default" && !VIRTUAL_MIC.test(d.label)) ?? mic;
-  if (!preferred) return { ready: false, mic: "", error: "no-mic" };
-  const ac = new AudioContext();
-  let stream: MediaStream | null = null;
-  try {
-    await (ac as AudioContext & { setSinkId(id: string): Promise<void> }).setSinkId(cable.deviceId);
-    stream = await navigator.mediaDevices.getUserMedia({
-      audio: { deviceId: { exact: preferred.deviceId }, echoCancellation: true, noiseSuppression: true } });
-    ac.createMediaStreamSource(stream).connect(ac.destination);
-    await ac.resume();
-  } catch (err) {
-    stream?.getTracks().forEach((t) => t.stop());
-    void ac.close();
-    throw err;
-  }
-  web = { ac, stream, sink: cable.deviceId };
-  return { ready: true, mic: "CABLE Output", error: "" };
-}
-function stopWebAudio() {
-  web?.stream.getTracks().forEach((t) => t.stop());
-  void web?.ac.close();
-  web = null;
-}
-
+/* Microfone virtual do Linux. */
 export async function refreshAudio(): Promise<AudioStatus> {
-  if (camera?.os === "windows") return startWebAudio();
   const status = await invoke<AudioStatus>("audio_start");
   native = status.ready;
   return status;
 }
 
 export async function playInMeeting(id: GestureId, leaving: boolean) {
-  if (web) playSound(web.ac, web.ac.destination, id, leaving);
+  if (peer && audio) playSound(audio.ac, audio.out, id, leaving);
   if (!native) return;
   const key = id + leaving;
   if (!samples.has(key)) samples.set(key, renderSound(id, leaving));

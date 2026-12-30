@@ -1,11 +1,7 @@
 fn main() {
-    #[cfg(target_os = "macos")]
-    {
-        println!("cargo:rerun-if-changed=macos/obs_sink.m");
-        cc::Build::new().file("macos/obs_sink.m").flag("-fobjc-arc").compile("obs_sink");
-        for f in ["Foundation", "CoreMediaIO", "CoreMedia", "CoreVideo", "Accelerate"] {
-            println!("cargo:rustc-link-lib=framework={f}");
-        }
-    }
-    tauri_build::build()
+    // Declarados aqui, os comandos só valem para as janelas listadas em capabilities/.
+    // Sem isso, a página do Meet poderia chamar todos.
+    let commands = &["camera_status", "push_frame", "audio_start", "audio_play", "open_meeting", "meet_connect", "meet_answer", "selftest_report"];
+    let attributes = tauri_build::Attributes::new().app_manifest(tauri_build::AppManifest::new().commands(commands));
+    tauri_build::try_build(attributes).expect("configuração do Tauri");
 }

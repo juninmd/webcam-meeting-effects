@@ -1,8 +1,23 @@
 {
   "identifier": "default",
-  "windows": ["main"],
+  "windows": [
+    "main"
+  ],
   "permissions": [
     "core:default",
-    { "identifier": "opener:allow-open-url", "allow": [{ "url": "https://github.com/juninmd/*" }, { "url": "https://vb-audio.com/*" }, { "url": "https://existential.audio/*" }] }
+    "allow-camera-status",
+    "allow-push-frame",
+    "allow-audio-start",
+    "allow-audio-play",
+    "allow-open-meeting",
+    "allow-meet-answer",
+    {
+      "identifier": "opener:allow-open-url",
+      "allow": [
+        {
+          "url": "https://github.com/juninmd/*"
+        }
+      ]
+    }
   ]
 }
