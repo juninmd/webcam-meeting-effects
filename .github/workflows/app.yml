@@ -18,7 +18,6 @@ jobs:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
         with: { node-version: 24, cache: npm }
-      - uses: microsoft/setup-msbuild@v3
       - uses: Swatinem/rust-cache@v2
         with: { workspaces: src-tauri }
       - run: npm ci && npm test
@@ -74,7 +73,9 @@ jobs:
       - run: |
           sudo apt-get update -q
           sudo apt-get install -y -q libwebkit2gtk-4.1-dev librsvg2-dev xvfb openbox xdotool imagemagick ffmpeg pulseaudio dbus-x11 \
-            "linux-headers-$(uname -r)" "linux-modules-extra-$(uname -r)"
+            "linux-headers-$(uname -r)"
+          sudo apt-get install -y -q "linux-modules-extra-$(uname -r)" || true   # nem todo kernel tem
+          modinfo videodev | head -2
       - run: npm ci && npm test
       - run: npx tauri build
       - run: cd src-tauri && cargo test --release
@@ -110,7 +111,7 @@ jobs:
           sleep 5
           node tests/e2e/run.ts watch 75 som
       - if: always()
-        run: tail -50 app.log
+        run: tail -50 app.log || true
       - uses: actions/upload-artifact@v7
         if: always()
         with: { name: tela-linux, path: tela.png }

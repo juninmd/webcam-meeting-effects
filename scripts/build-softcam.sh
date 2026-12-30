@@ -1,6 +1,6 @@
 #!/bin/bash
 # Compila a câmera virtual do Windows a partir do softcam (MIT), com nome e identificadores próprios,
-# para conviver com outros programas que também usem o softcam. Requer o msbuild no PATH.
+# para conviver com outros programas que também usem o softcam. Requer o Visual Studio com C++.
 set -euo pipefail
 COMMIT=35349254167528884873e41c0b7e6b1939c74d26
 OUT="$PWD/src-tauri/vendor"
@@ -18,6 +18,8 @@ grep -q 'L"Meeting Effects Camera"' src/softcam/softcam.cpp
 grep -q '"Meeting Effects Camera/SharedMemory"' src/softcamcore/FrameBuffer.cpp
 # /MT: a DLL carrega dentro do navegador, sem depender do Visual C++ instalado.
 export _CL_=/MT MSYS2_ARG_CONV_EXCL='*'
-msbuild softcam.sln /m /v:minimal /t:softcam /p:Configuration=Release /p:Platform=x64
+VSWHERE="/c/Program Files (x86)/Microsoft Visual Studio/Installer/vswhere.exe"
+MSBUILD="$("$VSWHERE" -latest -products '*' -requires Microsoft.Component.MSBuild -find 'MSBuild\**\Bin\MSBuild.exe' | head -1 | tr -d '\r')"
+"$(cygpath -u "$MSBUILD")" softcam.sln /m /v:minimal /t:softcam /p:Configuration=Release /p:Platform=x64
 mkdir -p "$OUT"
 cp dist/bin/x64/softcam.dll "$OUT/meeting-effects-camera.dll"
