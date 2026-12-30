@@ -1,110 +1,81 @@
-# 🐦‍⬛ webcam-meeting-effects
+# Meeting Effects
 
-Faça um gesto diante da webcam e suma da reunião; repita o gesto e volte. São oito efeitos com visual, nomes e sons originais, em uma página web sem build (HTML/CSS/JS), que entra no Google Meet, Zoom ou Teams como câmera virtual via OBS.
+Faça um gesto diante da webcam e suma da reunião; repita o gesto e volte. App para Windows, Linux e macOS que funciona como câmera no Google Meet, Zoom e Teams. São oito efeitos com visual, nomes e sons originais.
 
-## Os vídeos de referência (o que cada um faz)
+| Tecla | Efeito | Gesto |
+|---|---|---|
+| `1` | Salto de luz | Dois dedos juntos na testa |
+| `2` | Revoada | Aproxime e junte as mãos no peito |
+| `3` | Cortina de fumaça | Duas palmas abertas para a câmera |
+| `4` | Anel boreal | Desenhe um círculo com o indicador |
+| `5` | Poeira ao vento | Abra a mão e feche o punho |
+| `6` | Sinal perdido | Uma palma aberta e parada por 1 segundo |
+| `7` | Modo vidro | Passe a mão aberta na frente do rosto |
+| `8` | Gelo quebrado | Cruze os punhos em X, mãos para cima |
 
-Os links foram enviados pelo Antonio em 27/12/2026. Descrições feitas a partir da leitura dos reels (legenda, texto na tela e análise de conteúdo do Instagram).
+## Usar
 
-### 1. Reel `DhVCbgntaC4` — @gab.gouvea — ⚠️ não é sobre reunião
+1. Abra o app. A webcam liga sozinha.
+2. Saia do quadro por uns 3 segundos. O app fotografa a sala vazia sozinho, avisa com um bipe e guarda a foto para a próxima vez.
+3. No Meet, escolha a câmera **Meeting Effects Camera** (no macOS, **OBS Virtual Camera**).
+4. Faça um gesto. Pode minimizar o app ou deixá-lo atrás da reunião.
 
-- **Link:** https://www.instagram.com/reel/DhVCbgntaC4/
-- **O que acontece:** vídeo animado/explicativo em português sobre o projeto gratuito de GitHub **“Echo Dot Assist”**, que remove a Alexa de um Echo Dot e coloca o Claude ou o ChatGPT para responder no lugar, com o Home Assistant comandando a casa (luz, TV, persiana) e sem a Amazon “escutar”. Mostra o Echo Dot sobre a mesa, diagramas de conexão local, instalação guiada passo a passo pelo Claude Code via USB/Wi-Fi, e termina pedindo para comentar “ALEXA” para receber o link no direct.
-- **Relação com este repo:** nenhuma direta — não há efeito de webcam nem saída de reunião nesse vídeo. Ele está anotado aqui porque foi um dos links enviados; nenhum efeito deste app foi derivado dele. Se a intenção era outro reel, é só trocar o link que a gente adiciona o efeito correspondente.
+O quadro no topo do app mostra o que está pronto e o que falta. Depois de cada gesto, baixe as mãos antes do próximo. Um gesto que dispare sem querer pode ser desligado no cartão do efeito.
 
-### 2. Reel `Dg752p2hWC5` — @nicosmartworking — “Itachi Karasu Bunshin no Meeting” 🐦‍⬛
+## Instalar
 
-- **Link:** https://www.instagram.com/reel/Dg752p2hWC5/
-- **Legenda:** “Itachi Karasu Bunshin no Meeting #codingmemes #computerscience #programmingmemes #naruto”
-- **O que acontece na tela:** gravação da tela do monitor. Texto na tela: *“POV: you find a better way to leave meetings”*. Um homem de fone e camiseta preta está sentado diante da webcam; ele gesticula, junta as mãos em posição de oração no peito (selo de mão estilo Naruto) e o efeito dispara: o corpo dele **se dissolve numa nuvem girando de penas/corvos pretos que voam para fora do quadro**, deixando a cadeira vazia. Depois de um instante o efeito inverte e ele **reaparece** na mesma pose. A sequência se repete algumas vezes.
-- **Prova de que é câmera virtual:** o vídeo mostra o mesmo efeito funcionando dentro da tela de pré-entrada do **Zoom**, com “OBS Virtual Camera” selecionada nas configurações de vídeo. Na interface aparece ainda um HUD em italiano: *“PRONTO: mani unite al petto (x V) per sparire”* / *“INVISIBLE: mani unite al petto (x R1) per riapparire”* (mãos unidas no peito para sumir/reaparecer).
-- **Som:** trilha orquestral dramática/cinematográfica, sem fala.
-- **Referência:** o *Karasu Bunshin* (clone de corvos) do Itachi Uchiha, de Naruto.
-- **Neste app:** serviu de inspiração para a **Revoada**, uma criação própria (sem personagens, símbolos nem áudio da série).
+Os instaladores ficam em [Releases](https://github.com/juninmd/webcam-meeting-effects/releases/latest). O app não é assinado com certificado pago, então Windows e macOS mostram um aviso na primeira vez.
 
-### 3. Reel `DfC6TSeTzta` — @nicosmartworking — “Meetingport” ⚡
+### Windows
 
-- **Link:** https://www.instagram.com/reel/DfC6TSeTzta/ (enviado duas vezes, é o mesmo vídeo)
-- **Legenda:** “This technique is called Meetingport #codingmemes #computerscience #programmingmemes #dragonball”
-- **O que acontece na tela:** gravação de um monitor com código e uma janelinha de prévia da webcam. Texto na tela: *“POV: you are introvert so you build a better way to leave meetings”*. O homem aponta para a câmera e depois **toca a testa com dois dedos, em pose de continência** (a pose do teletransporte do Goku); a imagem dele **some instantaneamente** da prévia, deixando só a sala vazia, e **reaparece** quando ele repete o gesto.
-- **Prova de que é câmera virtual:** a demonstração passa por três interfaces — prévia genérica, tela de entrada do **Google Meet** (“Stand Up Meeting”, em italiano) e janela do **Zoom Workplace Pro** com “OBS Virtual Camera” selecionada.
-- **Som:** efeito sonoro de teleporte; sem fala.
-- **Referência:** o *Instant Transmission* (teletransporte) de Dragon Ball.
-- **Neste app:** serviu de inspiração para o **Salto de luz**, também uma criação própria.
+1. Rode `Meeting-Effects-Windows.exe`. Se aparecer o aviso do SmartScreen, clique em **Mais informações** e **Executar assim mesmo**.
+2. Aceite o pedido de administrador, que registra a câmera virtual. O OBS não é necessário.
+3. Opcional, para os outros ouvirem os sons: instale o [VB-CABLE](https://vb-audio.com/Cable/) e escolha **CABLE Output** como microfone no Meet. O app detecta o cabo sozinho.
 
-## Efeitos e gestos
+### Linux
 
-| Tecla | Efeito | Gesto | O que acontece |
-|---|---|---|---|
-| `1` ou `T` | Salto de luz | Dois dedos juntos na testa | O corpo afina em uma coluna de luz e some |
-| `2` ou `C` | Revoada | Aproxime as mãos e junte-as no peito | Você se desfaz em um bando de pássaros escuros |
-| `3` | Cortina de fumaça | Duas palmas abertas para a câmera | A fumaça fecha e, quando abre, a cadeira está vazia |
-| `4` | Anel boreal | Desenhe um círculo com o indicador | Um anel de luz se abre e puxa você |
-| `5` | Poeira ao vento | Abra a mão e feche o punho | Você vira grãos levados pelo vento |
-| `6` | Sinal perdido | Uma palma aberta e parada por 1 segundo | A imagem quebra em blocos |
-| `7` | Modo vidro | Passe a mão aberta na frente do rosto | Sobra só um contorno transparente, que se mexe com você |
-| `8` | Gelo quebrado | Cruze os punhos em X, mãos para cima | O gelo cobre a tela e se parte em cacos |
+Para Ubuntu, Debian e derivados:
 
-O mesmo gesto liga e desliga. Fazer outro gesto enquanto está sumido também traz você de volta, com a animação dele. Depois de cada disparo, baixe as mãos antes do próximo gesto.
+1. `sudo apt install ./Meeting-Effects-Linux.deb`. Isso instala também o módulo de câmera virtual do kernel (`v4l2loopback`). O OBS não é necessário.
+2. Com Secure Boot ligado, o sistema pede para autorizar a chave do módulo e reiniciar.
+3. Para os outros ouvirem os sons, escolha o microfone **Meeting Effects Mic** no Meet. O app o cria sozinho.
 
-Um gesto que dispare sem querer nas suas reuniões pode ser desligado no cartão do efeito (a escolha fica salva). Os mais fáceis de acontecer por acaso são o 5 e o 6.
+Se outro programa já configurou o `v4l2loopback`, o app usa a câmera virtual que existir.
 
-## Como usar
+### macOS
 
-1. Sirva a pasta e abra no Chrome ou Edge: `python3 -m http.server 8000` e `http://localhost:8000`. A webcam exige `https://` ou `localhost`.
-2. Clique em **Ligar webcam**. Os modelos de gesto (uns 20 MB) vêm da internet na primeira vez.
-3. Clique em **Capturar fundo vazio** (`B`) e saia do quadro. A foto é tirada sozinha, com um bipe, quando não houver ninguém.
-4. Volte e faça um gesto. A barra no cartão mostra o gesto sendo reconhecido.
+A Apple só aceita câmeras virtuais assinadas por uma conta paga de desenvolvedor. Por isso o app usa a câmera do OBS:
 
-Sem câmera, o **Modo demonstração** mostra os oito efeitos com uma figura desenhada.
+1. Instale o [OBS](https://obsproject.com/), clique em **Iniciar câmera virtual** uma vez, autorize a extensão nos Ajustes do Sistema e feche o OBS. Depois disso, ele não precisa mais ficar aberto.
+2. Arraste o Meeting Effects para Aplicativos. Na primeira vez, autorize em **Ajustes do Sistema > Privacidade e Segurança > Abrir Mesmo Assim**.
+3. Opcional, para os outros ouvirem os sons: instale o [BlackHole 2ch](https://existential.audio/blackhole/) e escolha-o como microfone no Meet.
 
-### Imagem na reunião (OBS)
+### Sobre o som
 
-1. No [OBS Studio](https://obsproject.com/), adicione uma **Captura de janela** com a página. No app, `H` esconde a interface.
-2. Clique em **Iniciar câmera virtual** e, no Meet, escolha **OBS Virtual Camera**.
-3. Deixe a janela do app **visível**, ao lado do Meet. Minimizada, em outra aba ou totalmente coberta, o navegador pausa a página e os gestos param.
-
-### Som na reunião
-
-A câmera virtual do OBS leva só imagem. Por padrão, **só você ouve os efeitos**. Para os outros ouvirem:
-
-1. Instale um cabo de áudio virtual: [VB-CABLE](https://vb-audio.com/Cable/) (Windows/Mac) ou [BlackHole](https://github.com/ExistentialAudio/BlackHole) (Mac).
-2. No app, clique em **Enviar os sons para a reunião** e escolha o seu microfone e a entrada do cabo (`CABLE Input` ou `BlackHole`). O app mistura a sua voz com os efeitos.
-3. No Meet, escolha o cabo (`CABLE Output` ou `BlackHole`) como microfone.
-4. No Meet, desligue o [cancelamento de ruído](https://support.google.com/meet/answer/9919960), que pode apagar os efeitos.
-5. Use fones, para não dar eco.
-
-Fechar a página interrompe também a sua voz na reunião, porque ela passa pelo app.
-
-## Outras teclas
-
-`B` fundo vazio · `F` tela cheia · `H` interface · `Esc` mostrar interface
-
-## Como funciona
-
-- **Gestos:** o MediaPipe encontra os pontos das mãos e o rosto; `gestures.js` transforma isso em gestos, com tempo mínimo de pose para evitar disparos por acaso.
-- **Recorte da pessoa:** modelo de segmentação do MediaPipe. Se os modelos não carregarem, o app compara o quadro com o fundo vazio e funciona só pelas teclas.
-- **Efeitos:** desenhados em canvas; a volta é a mesma animação ao contrário.
-- **Sons:** sintetizados na hora, sem arquivos de áudio.
-- Os modelos rodam no navegador; nenhum vídeo sai da sua máquina.
+Com o microfone virtual, a sua voz também passa pelo app: feche o app e a reunião deixa de ouvir você, até trocar de microfone. Use fones para evitar eco. Se os outros não ouvirem os efeitos, desligue o [cancelamento de ruído](https://support.google.com/meet/answer/9919960) do Meet.
 
 ## Limitações
 
-- Câmera fixa. Se ela ou a luz mudar, capture o fundo de novo.
-- Mãos muito na borda do quadro, luz fraca ou computador lento atrapalham os gestos.
-- Os efeitos são só imagem: para sair de verdade, use o botão da reunião.
+- A câmera deve ficar parada. Se ela ou a luz mudar, saia do quadro por alguns segundos para renovar a foto.
+- Luz fraca, mãos na borda do quadro ou computador lento atrapalham os gestos.
+- Tudo roda no seu computador; nenhum vídeo é enviado pela internet.
 
-## Estrutura e testes
+## Desenvolver
 
 ```
-index.html, style.css   página
-app.js                  câmera, modelos, estados, controles
-gestures.js             reconhecimento dos gestos
-effects.js              desenho dos efeitos
-sounds.js               sons
-tests/                  testes dos gestos: node --test
+npm install
+npm run tauri dev        # precisa de Rust; no Windows, rode antes scripts/build-softcam.sh
+npm test                 # lógica dos gestos
 ```
+
+```
+app/src/        TypeScript: gestos, efeitos, sons e tela
+src-tauri/      Rust: câmera e microfone virtuais de cada sistema, instaladores
+tests/e2e/      app instalado + webcam simulada + Chrome lendo a câmera virtual
+```
+
+O GitHub Actions compila e testa os três sistemas. Ao mesclar na `main` com uma versão nova em `package.json` e `src-tauri/tauri.conf.json`, publica os instaladores.
 
 ## Créditos
 
-Implementação original, sem código, mídia ou personagens dos vídeos de referência. A ideia de sair da reunião com um gesto veio dos reels de [@nicosmartworking](https://www.instagram.com/nicosmartworking/). Modelos: [MediaPipe](https://ai.google.dev/edge/mediapipe) (Apache 2.0).
+A ideia de sair da reunião com um gesto veio dos reels de [@nicosmartworking](https://www.instagram.com/nicosmartworking/). Implementação original, sem código, mídia ou personagens de terceiros. Componentes usados: [THIRD_PARTY.md](THIRD_PARTY.md).

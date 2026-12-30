@@ -3,51 +3,28 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>webcam-meeting-effects — suma (e volte) com um gesto</title>
-<meta name="description" content="Oito efeitos de webcam ativados por gesto para sair e entrar em reuniões, via OBS Virtual Camera.">
-<link rel="stylesheet" href="style.css">
+<title>Meeting Effects: suma da reunião com um gesto</title>
+<style>
+  :root { color-scheme:dark; }
+  body { margin:0; font-family:system-ui, sans-serif; background:#0b0e14; color:#e8ecf3; }
+  main { max-width:640px; margin:0 auto; padding:48px 20px; }
+  p { color:#9aa7ba; line-height:1.5; }
+  nav { display:grid; gap:12px; margin:28px 0; }
+  nav a { display:block; padding:16px 18px; border:1px solid #33415c; border-radius:12px; background:#151a24; color:inherit; text-decoration:none; font-weight:600; }
+  nav a:hover, nav a:focus-visible { border-color:#ffb020; }
+  a { color:#ffb020; }
+</style>
 </head>
 <body>
 <main>
-  <header id="ui">
-    <h1>🐦‍⬛ webcam-meeting-effects</h1>
-    <p>Faça um gesto e suma da reunião. Repita o gesto e volte. Leve a imagem para o Meet, Zoom ou Teams com a <strong>OBS Virtual Camera</strong>.</p>
-    <div class="row">
-      <button id="btn-camera">📷 Ligar webcam</button>
-      <button id="btn-background" disabled>🪑 Capturar fundo vazio (B)</button>
-      <button id="btn-demo">▶ Modo demonstração</button>
-      <button id="btn-fullscreen">⛶ Tela cheia (F)</button>
-      <button id="btn-hide">🙈 Ocultar interface (H)</button>
-    </div>
-    <p id="status" role="status">1) Ligue a webcam. 2) Capture o fundo vazio. 3) Faça um gesto.</p>
-  </header>
-  <section id="stage-wrap">
-    <canvas id="stage" width="1280" height="720"></canvas>
-    <div id="caption"></div>
-  </section>
-  <section id="cards" aria-label="Efeitos e gestos"></section>
-  <footer id="help">
-    <div class="row">
-      <label><input type="checkbox" id="chk-gestures" checked> gestos</label>
-      <label><input type="checkbox" id="chk-sound" checked> som</label>
-      <label><input type="checkbox" id="chk-caption"> nome do efeito na tela</label>
-      <label title="Só vale quando os modelos não carregam">sensibilidade sem modelos <input type="range" id="rng-threshold" min="12" max="90" value="26"></label>
-    </div>
-    <div class="row">
-      <button id="btn-meeting-audio">🔊 Enviar os sons para a reunião</button>
-      <span id="audio-route" hidden>
-        <label>microfone <select id="sel-mic"></select></label>
-        <label>cabo virtual <select id="sel-output"><option value="">Desligado</option></select></label>
-      </span>
-      <span id="audio-status" role="status">Sem isso, só você ouve os efeitos.</span>
-    </div>
-    <p><strong>Teclas:</strong> <kbd>1</kbd> a <kbd>8</kbd> efeitos · <kbd>B</kbd> fundo vazio · <kbd>F</kbd> tela cheia · <kbd>H</kbd> interface · <kbd>Esc</kbd> mostrar interface.</p>
-  </footer>
+  <h1>Meeting Effects</h1>
+  <p>Faça um gesto diante da webcam e suma da reunião. Repita o gesto e volte. São oito efeitos com som, para Google Meet, Zoom e Teams.</p>
+  <nav aria-label="Baixar">
+    <a href="https://github.com/juninmd/webcam-meeting-effects/releases/latest/download/Meeting-Effects-Windows.exe">Baixar para Windows</a>
+    <a href="https://github.com/juninmd/webcam-meeting-effects/releases/latest/download/Meeting-Effects-Linux.deb">Baixar para Linux (Ubuntu, Debian, Mint)</a>
+    <a href="https://github.com/juninmd/webcam-meeting-effects/releases/latest/download/Meeting-Effects-macOS.dmg">Baixar para macOS 14 ou mais novo</a>
+  </nav>
+  <p><a href="https://github.com/juninmd/webcam-meeting-effects#instalar">Como instalar e usar</a></p>
 </main>
-<video id="cam" playsinline muted></video>
-<script src="gestures.js"></script>
-<script src="effects.js"></script>
-<script src="sounds.js"></script>
-<script src="app.js"></script>
 </body>
 </html>
